@@ -1,0 +1,5 @@
+{
+  "url": "http://inventory.example:8000",
+  "token": "replace-with-the-PKGINDEX_INGEST_TOKEN-value",
+  "hostname": "this-host"
+}

@@ -1,0 +1,82 @@
+# package-index — API-only inventory of installed packages and Docker images
+# across a fleet of FreeBSD and Linux hosts.
+#
+# Shape: one container, one SQLite file on a named volume, no database service.
+# The dataset is a few thousand rows and every query is sub-millisecond, so a
+# separate database server would be pure overhead.
+#
+# TLS is intentionally out of scope. Run this behind whatever reverse proxy
+# already terminates TLS and forward to the published port below.
+#
+# Credentials: PKGINDEX_INGEST_TOKEN is required and the app refuses to start
+# without it. Generate one with `openssl rand -hex 32`. Put it in a .env file
+# beside this one, or in your orchestrator's stack environment — never inline
+# here. PKGINDEX_READ_TOKEN is optional and lets you hand out read-only access
+# (to an MCP client, say) that cannot overwrite a host's manifest.
+#
+# First run:
+#   echo "PKGINDEX_INGEST_TOKEN=$(openssl rand -hex 32)" > .env
+#   echo "PKGINDEX_READ_TOKEN=$(openssl rand -hex 32)"  >> .env
+#   docker compose up -d --build
+#   curl -fsS localhost:8000/healthz
+#
+# Then install clients/pkgindex-report.py on each host — see the README.
+
+services:
+  package-index:
+    build: .
+    # Or pull a prebuilt image instead of building from source:
+    # image: your-registry.example/package-index:latest
+    # pull_policy: always
+    restart: always
+    ports:
+      # host:container — change only the host side (left) unless you also
+      # change PKGINDEX_BIND's port below.
+      - "8000:8000"
+    volumes:
+      - pkgindex-data:/data
+    environment:
+      # ---- Required -------------------------------------------------------
+      # Bearer token the clients present to submit a manifest. Also grants
+      # read access. Empty or unset makes the container exit rather than come
+      # up with an open ingest endpoint.
+      PKGINDEX_INGEST_TOKEN: "${PKGINDEX_INGEST_TOKEN}"
+
+      # ---- Optional (defaults shown) --------------------------------------
+      # Read-only token. Defaults to the ingest token when empty, so reads are
+      # never anonymous by accident. Set it to give a reader a credential that
+      # cannot write.
+      PKGINDEX_READ_TOKEN: "${PKGINDEX_READ_TOKEN:-}"
+      # SQLite path. Keep it on the volume.
+      PKGINDEX_DB: "/data/pkgindex.db"
+      # Bind address inside the container. Change the port only alongside the
+      # `ports:` mapping above.
+      PKGINDEX_BIND: "0.0.0.0:8000"
+      # How long after a host's last report it is considered stale. One missed
+      # daily run is tolerated; two is not.
+      PKGINDEX_STALE_HOURS: "36"
+      # Largest accepted request body, compressed, and the cap on how far a
+      # gzipped body may inflate. The largest real manifest is ~300 KB raw.
+      PKGINDEX_MAX_BODY_BYTES: "8000000"
+      PKGINDEX_MAX_DECOMPRESSED_BYTES: "33554432"
+    # The app only ever writes to the volume, so the rest of the filesystem
+    # can be read-only.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pkgindex-data:

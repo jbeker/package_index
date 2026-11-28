@@ -1,0 +1,34 @@
+[project]
+name = "package-index"
+version = "0.1.0"
+description = "Tracks installed packages and Docker images across FreeBSD and Linux hosts"
+readme = "README.md"
+authors = [
+    { name = "Jeremy Beker", email = "gothmog@confusticate.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.120.0",
+    # 4.x: FastMCP.http_app() returns an app whose .lifespan the FastAPI app
+    # must adopt. The mount API differs across majors, so the floor is the
+    # version this is tested against.
+    "fastmcp>=4.2.6",
+    "uvicorn>=0.42.0",
+]
+
+[project.scripts]
+package-index = "package_index.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "anyio>=4.16.0",
+    "httpx>=0.28.1",
+    "pytest>=9.0.3",
+]

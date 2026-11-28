@@ -1,0 +1,5 @@
+nginx	1.30.6_18,3	FreeBSD:14:amd64	www/nginx
+python311	3.11.14	FreeBSD:14:amd64	lang/python311
+py311-setuptools	63.1.0_3	FreeBSD:14:amd64	devel/py-setuptools
+ca_root_nss	3.108	FreeBSD:14:amd64	security/ca_root_nss
+gettext-runtime	0.23.1	FreeBSD:14:amd64	devel/gettext-runtime
