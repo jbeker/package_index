@@ -37,9 +37,16 @@ host for data nobody queries numerically.
 ```sh
 echo "PKGINDEX_INGEST_TOKEN=$(openssl rand -hex 32)" > .env
 echo "PKGINDEX_READ_TOKEN=$(openssl rand -hex 32)"  >> .env
-docker compose up -d --build
+docker compose up -d
 curl -fsS localhost:8000/healthz
 ```
+
+That pulls `registry.example.com/package-index:latest`. To build from
+source instead, uncomment `build: .` in `docker-compose.yml` and pass `--build`.
+
+`./build_and_push.sh [tag]` publishes a new image. It refuses to run on a dirty
+tree or with unpushed commits, so a pushed tag always corresponds to a commit
+reachable on origin.
 
 TLS is out of scope — run it behind whatever reverse proxy already terminates
 TLS. `/docs` serves the OpenAPI schema.

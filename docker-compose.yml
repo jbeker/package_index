@@ -17,17 +17,22 @@
 # First run:
 #   echo "PKGINDEX_INGEST_TOKEN=$(openssl rand -hex 32)" > .env
 #   echo "PKGINDEX_READ_TOKEN=$(openssl rand -hex 32)"  >> .env
-#   docker compose up -d --build
+#   docker compose up -d
 #   curl -fsS localhost:8000/healthz
+#
+# The image comes from the registry. To build it instead, uncomment `build: .`
+# below and use `docker compose up -d --build`. ./build_and_push.sh publishes a
+# new image, and refuses to run on a dirty tree or unpushed commits so a pushed
+# tag always matches a commit reachable on origin.
 #
 # Then install clients/pkgindex-report.py on each host — see the README.
 
 services:
   package-index:
-    build: .
-    # Or pull a prebuilt image instead of building from source:
-    # image: your-registry.example/package-index:latest
-    # pull_policy: always
+    image: registry.example.com/package-index:latest
+    pull_policy: always
+    # For local development, build from source instead of pulling the image:
+    # build: .
     restart: always
     ports:
       # host:container — change only the host side (left) unless you also
