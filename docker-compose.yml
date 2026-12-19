@@ -20,7 +20,8 @@
 #   docker compose up -d
 #   curl -fsS localhost:8000/healthz
 #
-# The image comes from the registry. To build it instead, uncomment `build: .`
+# The image comes from the registry named by DOCKER_REGISTRY (shell environment
+# or .env, e.g. registry.example.com). To build it instead, uncomment `build: .`
 # below and use `docker compose up -d --build`. ./build_and_push.sh publishes a
 # new image, and refuses to run on a dirty tree or unpushed commits so a pushed
 # tag always matches a commit reachable on origin.
@@ -29,7 +30,7 @@
 
 services:
   package-index:
-    image: registry.example.com/package-index:latest
+    image: "${DOCKER_REGISTRY:?set DOCKER_REGISTRY, e.g. registry.example.com}/package-index:latest"
     pull_policy: always
     # For local development, build from source instead of pulling the image:
     # build: .

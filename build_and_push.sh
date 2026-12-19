@@ -1,7 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="registry.example.com/package-index"
+# The registry comes from the environment, not the repository: it is deployment
+# detail, and one value in a shell profile serves every project built this way.
+#
+#     export DOCKER_REGISTRY=registry.example.com
+#
+# No default. A guess would either push somewhere real by accident or fail deep
+# inside `docker push` with a misleading error.
+REGISTRY="${DOCKER_REGISTRY:-}"
+if [[ -z "${REGISTRY}" ]]; then
+    echo "error: DOCKER_REGISTRY is not set; export it (e.g. registry.example.com) and retry." >&2
+    exit 1
+fi
+REGISTRY="${REGISTRY%/}"  # tolerate a trailing slash
+
+IMAGE="${REGISTRY}/package-index"
 TAG="${1:-latest}"
 PLATFORM="${PLATFORM:-linux/amd64}"
 

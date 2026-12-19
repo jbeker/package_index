@@ -41,12 +41,14 @@ docker compose up -d
 curl -fsS localhost:8000/healthz
 ```
 
-That pulls `registry.example.com/package-index:latest`. To build from
-source instead, uncomment `build: .` in `docker-compose.yml` and pass `--build`.
+That pulls `$DOCKER_REGISTRY/package-index:latest`. Set `DOCKER_REGISTRY` (for
+example `registry.example.com`, no trailing slash) in the shell environment or
+in `.env`. To build from source instead, uncomment `build: .` in
+`docker-compose.yml` and pass `--build`.
 
-`./build_and_push.sh [tag]` publishes a new image. It refuses to run on a dirty
-tree or with unpushed commits, so a pushed tag always corresponds to a commit
-reachable on origin.
+`./build_and_push.sh [tag]` publishes a new image to `$DOCKER_REGISTRY`. It
+refuses to run on a dirty tree or with unpushed commits, so a pushed tag always
+corresponds to a commit reachable on origin.
 
 TLS is out of scope — run it behind whatever reverse proxy already terminates
 TLS. `/docs` serves the OpenAPI schema.
@@ -191,3 +193,7 @@ docker image ls --digests --format '{{.ID}}' | wc -l       # Docker rows
 A count that is close but not equal is the interesting failure. The usual cause
 is the dpkg status filter: `dpkg -l | wc -l` overcounts because dpkg also lists
 `rc` packages, which are removed but still have config files on disk.
+
+## License
+
+AGPL-3.0-or-later — see [LICENSE](LICENSE).
